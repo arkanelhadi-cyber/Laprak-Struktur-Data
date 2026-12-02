@@ -1,8 +1,8 @@
-# <h1 align="center">Modul 7 - STACK  </h1>
+# <h1 align="center">Laporan Praktikum Modul 8 - QUEUE  </h1>
 <p align="center">Hably Arkan El Hady -109082500204 </p>
 
 ## Dasar Teori
-Stack adalah struktur data linear yang bekerja berdasarkan prinsip LIFO (Last In First Out), yaitu data yang terakhir masuk akan dikeluarkan terlebih dahulu[1]. Contohnya seperti tumpukan buku, buku yang terakhir ditaruh di atas akan diambil lebih dulu. Dalam pemrograman, stack sering dipakai untuk menyimpan data sementara dan memproses urutan balik[2].
+Queue adalah struktur data antrean yang menerapkan prinsip FIFO (First In, First Out), yaitu elemen yang pertama masuk akan diakses/dikeluarkan terlebih dahulu.Terdapat dua operasi utama pada queue, yaitu penyisipan (enqueue / insert) dan pengambilan (dequeue / delete).Queue dapat direpresentasikan menggunakan pointer (linked list) maupun tabel (array).
 
 
 ### A. ...<br/>
@@ -17,251 +17,444 @@ Stack adalah struktur data linear yang bekerja berdasarkan prinsip LIFO (Last In
 #### 2. ...
 #### 3. ...
 
-## Guided 
+## Guided 1
 
-### 1. stack.h
+//1. queue.h
 
 ```C++
 source code guided 1
-#ifndef STACK_H_INCLUDED
-#define STACK_H_INCLUDED
+#ifndef QUEUE_H_INCLUDE
+#define QUEUE_H_INCLUDE
 
 #include <iostream>
-using namespace std;
 
-struct infotype {
-    char nim[20];
-    char nama[20];
+#define Nil NULL
+
+typedef bool boolean;
+typedef int infotype;
+typedef struct elmQ *address;
+
+struct elmQ{
+   infotype info;
+   address next;
 };
 
-struct Stack {
-    infotype info[10];
-    int Top;
+struct queue {
+   address head, tail;
 };
 
-int isEmpty(Stack S);
+boolean isEmpty(queue Q);
+void CreateQueue(queue &Q);
+address alokasi(infotype X);
+void dealokasi(address P);
+address findElm(queue Q, infotype X);
+boolean fFindElm(queue Q, address P);
+void insert(queue &Q, address P);
+void deleteQueue(queue &Q, address &P);
+void printInfo(queue Q);
+int nbList(queue Q);
+void delAll(queue &Q);
 
-void createStack(Stack &S);
+#endif
 
-void push(Stack &S, infotype X);
+//queue.cpp
 
-void pop(Stack &S, infotype &X);
+#include "queue.h"
 
-void viewStack(Stack S);
+boolean isEmpty(queue Q) {
+    return (Q.head == Nil);
+}
 
-#endif 
+void CreateQueue(queue &Q) {
+    Q.head = Nil;
+    Q.tail = Nil;
+}
 
-```
-penjelasan singkat guided 1
-Stack untuk menyimpan data mahasiswa berisi NIM dan nama. Array info[10] menyimpan data, sedangkan Top menunjukkan posisi elemen paling atas sehingga operasi push dan pop bisa dilakukan sesuai prinsip LIFO.
-
-### 2. stack.cpp
-
-```C++
-source code guided 2
-#include "stack.h"
-
-int isEmpty(Stack S) {
-    if (S.Top == 0) {
-        return 0;
-    } else {
-        return 1;
+address alokasi(infotype X) {
+    address P = new (std::nothrow) elmQ;
+    if (P != Nil) {
+        P->info = X;
+        P->next = Nil;
     }
+    return P;
 }
-void createStack(Stack &S) {
-    S.Top = 0;
+
+void dealokasi(address P) {
+    delete P;
 }
-void push(Stack &S, infotype X) {
-    if (S.Top < 10) {
-        S.Top = S.Top + 1;
-        S.info[S.Top - 1] = X;
-    } else {
-        cout << "Stack penuh, data tidak bisa ditambahkan" << endl;
-    }
-}
-void pop(Stack &S, infotype &X) {
-    if (isEmpty(S) != 0) {
-        X = S.info[S.Top - 1];
-        S.Top = S.Top -1;
-    } else {
-        cout << "Stack kosong, tidak ada data yang bisa diambil" << endl;
-    }
-}
-void viewStack(Stack S) {
-    if (isEmpty(S) == 0) {
-        cout << "Stack Kosong" << endl; 
-    } else {
-        cout << "Isi stack (dari TOP):" << endl;
-        for (int i = S.Top; i >= 1; i--) {
-            cout << i << ". " << S.info[i - 1].nim << " - "
-                 << S.info[i - 1].nama << endl;
+
+address findElm(queue Q, infotype X) {
+    address P = Q.head;
+    while (P != Nil) {
+        if (P->info == X) {
+            return P;
         }
+        P = P->next;
+    }
+    return Nil;
+}
+
+boolean fFindElm(queue Q, address P) {
+    address R = Q.head;
+    while (R != Nil) {
+        if (R == P) {
+            return true;
+        }
+        R = R->next;
+    }
+    return false;
+}
+
+void insert(queue &Q, address P) { //enqueue
+    if (isEmpty(Q)) {
+        Q.head = P;
+        Q.tail = P;
+    } else {
+        (Q.tail)->next = P;
+        Q.tail = P;
     }
 }
-```
-penjelasan singkat guided 2
-Fungsi createStack, push, pop, dan viewStack diimplementasikan agar stack dapat digunakan secara nyata. createStack menginisialisasi Top, push menambahkan data ke atas, pop menghapus elemen paling atas, dan viewStack menampilkan isi stack sesuai urutan LIFO.
-### 3. Main.cpp
 
-```C++
-source code guided 3
+void deleteQueue(queue &Q, address &P) { //dequeue
+    P = Q.head;
+    if (Q.head == Q.tail) {
+        Q.head = Nil;
+        Q.tail = Nil;
+    } else {
+        Q.head = P->next;
+    }
+    P->next = Nil;
+}
+
+void printInfo(queue Q) {
+    if (isEmpty(Q)) {
+        std::cout << "Queue kosong" << std::endl;
+    } else {
+        address P = Q.head;
+        while (P != Nil) {
+            std::cout << P->info << " ";
+            P = P->next;
+        }
+        std::cout << std::endl;
+    }
+}
+
+int nbList(queue Q) {
+    int jumlah = 0;
+    address P = Q.head;
+    while (P != Nil) {
+        jumlah++;
+        P = P->next;
+    }
+    return jumlah;
+}
+
+void delAll(queue &Q) {
+    address P;
+    while (!isEmpty(Q)) {
+        deleteQueue(Q, P);
+        dealokasi(P);
+    }
+}
+
+//main.cpp
 
 #include <iostream>
-#include <cstring>
-#include "stack.h"
-using namespace std;
+#include "queue.h"
 
 int main() {
-    Stack S;
-    infotype data, hasil;
+    queue Q;
+    address P;
 
-    createStack(S);
-    cout << "Stack baru dibuat, Top = " << S.Top << endl;
-    viewStack(S);
+    CreateQueue(Q);
+    std::cout << "isEmpty : " << isEmpty(Q) << std::endl;
+    printInfo(Q);
 
-    cout << endl << "--- Push 3 data ---" << endl;
-    strcpy(data.nim, "103112400001");
-    strcpy(data.nama, "Andi");
-    push(S, data);
+    insert(Q, alokasi(5));
+    insert(Q, alokasi(2));
+    insert(Q, alokasi(7));
+    std::cout << "Setelah insert 5, 2, 7" << std::endl;
+    printInfo(Q);
+    std::cout << "nbList  : " << nbList(Q) << std::endl;
 
-    strcpy(data.nim, "103112400002");
-    strcpy(data.nama, "Budi");
-    push(S, data);
+    P = findElm(Q, 2);
+    if (P != Nil) {
+        std::cout << "findElm(2) ketemu, info = " << P->info << std::endl;
+        std::cout << "fFindElm : " << fFindElm(Q, P) << std::endl;
+    }
+    if (findElm(Q, 9) == Nil) {
+        std::cout << "findElm(9) tidak ketemu" << std::endl;
+    }
 
-    strcpy(data.nim, "103112400003");
-    strcpy(data.nama, "Citra");
-    push(S, data);
-    viewStack(S);
+    deleteQueue(Q, P);
+    std::cout << "Setelah delete, elemen yang keluar = " << P->info << std::endl;
+    dealokasi(P);
+    printInfo(Q);
 
-    cout << endl << "--- Pop 1 data ---" << endl;
-    pop(S, hasil);
-    cout << "Data yang diambil: " << hasil.nim << " - " << hasil.nama << endl;
-    viewStack(S);
-
-    cout << endl << "--- Pop sampai kosong ---" << endl;
-    pop(S, hasil);
-    pop(S, hasil);
-    pop(S, hasil);
-    viewStack(S);
+    delAll(Q);
+    std::cout << "Setelah delAll" << std::endl;
+    printInfo(Q);
+    std::cout << "isEmpty : " << isEmpty(Q) << std::endl;
 
     return 0;
 }
 
 ```
-penjelasan singkat guided 3
-Stack untuk menyimpan, menampilkan, dan menghapus data mahasiswa berdasarkan prinsip LIFO. Program ini juga membuktikan bahwa operasi stack dapat dibuat lebih rapi dan mudah dipahami dengan memisahkan fungsinya dalam modul yang berbeda.
+penjelasan singkat guided 1
+Mengimplementasikan queue dengan linked list dan prinsip FIFO. Insert menambah elemen di belakang (tail), sedangkan deleteQueue menghapus elemen terdepan (head). Program menguji penambahan nilai 5, 2, dan 7, pencarian elemen, penghapusan elemen pertama, serta pengosongan queue dengan delAll.
+
+### 2. GUIDED 2
+
+```C++
+source code guided 2
+//queue-array.h
+#ifndef QUEUE_H
+#define QUEUE_H
+
+#include <iostream>
+#include <string>
+
+const int MAKSIMAL = 5;
+
+struct queue {
+    std::string nama[MAKSIMAL];
+    int head;
+    int tail;
+};
+
+bool isFull(queue Q);
+bool isEmpty(queue Q);
+void CreateQueue(queue &Q);
+void enQueue(queue &Q, std::string nama);
+void deQueue(queue &Q);
+void viewQueue(queue Q);
+
+#endif
+
+//queue-array.cpp
+#include "queue-array.h"
+#include <iostream>
+
+bool isEmpty(queue Q){
+    if(Q.head == -1 && Q.tail == -1){
+        return true;
+    } else {
+        return false;
+    }
+}
+
+bool isFull(queue Q){
+    if((Q.tail + 1) % MAKSIMAL == Q.head){
+        return true;
+    } else {
+        return false;
+    }
+}
+
+void CreateQueue(queue &Q){ //terbentuk queue dengan head = -1 dan tail = -1
+    Q.head = -1;
+    Q.tail = -1;
+}
+void enQueue(queue &Q, std::string nama){
+    if(isFull(Q) == true){
+        std::cout << "Queue sudah penuh!" << std::endl;
+    } else {
+        if(isEmpty(Q) == true){
+            Q.head = Q.tail = 0;
+        } else {
+            Q.tail = (Q.tail + 1) % MAKSIMAL; //bergerak melingkar
+        }
+        Q.nama[Q.tail] = nama;
+        std::cout << "nama " << nama << " berhasil ditambahkan kedalam queue!" << std::endl;
+    }
+}
+void deQueue(queue &Q){
+    if(isEmpty(Q) == true){
+        std::cout << "Queue kosong!" << std::endl;
+    } else {
+        std::cout << "Mengahapus data " << Q.nama[Q.head] << "..." << std::endl;
+        if(Q.head == Q.tail){ //kalo elemennya tinggal 1, langsungkan saja head & tail nya reset ke -1
+            Q.head = -1;
+            Q.tail = -1;
+        } else {
+            Q.head = (Q.head + 1) % MAKSIMAL; //bergerak melingkar
+        }
+    }
+}
+
+void viewQueue(queue Q){
+    if(isEmpty(Q) == true){
+        std::cout << "Queue kosong!" << std::endl;
+    } else {
+        int i = Q.head;
+        int count = 1;
+        while(true){
+            std::cout << count << ". " << Q.nama[i] << std::endl;
+            if(i == Q.tail){
+                break;
+            }
+            i = (i + 1) % MAKSIMAL;
+            count++;
+        }
+    }
+}
+
+//main.cpp
+#include "queue-array.h"
+#include <iostream>
+
+int main(){
+    queue Q;
+
+    CreateQueue(Q);
+    enQueue(Q, "Dimas");
+    enQueue(Q, "Arvin");
+    enQueue(Q, "Rizal");
+    enQueue(Q, "Hafizh");
+    enQueue(Q, "Fathur");
+    enQueue(Q, "Daffa");
+    std::cout << std::endl;
+
+    std::cout << "--- Isi Queue Setelah enQueue ---" << std::endl;
+    viewQueue(Q);
+    std::cout << std::endl;
+
+    deQueue(Q);
+    deQueue(Q);
+    deQueue(Q);
+    deQueue(Q);
+    // deQueue(Q);
+    // deQueue(Q);
+    std::cout << std::endl;
+
+    std::cout << "--- Isi Queue Setelah deQueue ---" << std::endl;
+    viewQueue(Q);
+
+    return 0;
+}
+
+```
+penjelasan singkat guided 2
+Menggunakan queue array melingkar berkapasitas lima elemen. Enqueue menambah data di belakang dan dequeue menghapus data dari depan, dengan indeks bergerak melingkar menggunakan modulo. Saat enam nama ditambahkan, nama keenam ditolak karena queue penuh; setelah empat data dihapus, nama Fathur tersisa.
 
 ## Unguided 
 
-### 1. Stack untuk menyimpan, menampilkan, dan menghapus data mahasiswa berdasarkan prinsip LIFO. Program ini juga membuktikan bahwa operasi stack dapat dibuat lebih rapi dan mudah dipahami dengan memisahkan fungsinya dalam modul yang berbeda.
+### 1. Buatlah ADT Queue menggunakan ARRAY sebagai berikut di dalam file “queue.h”.Buatlah implementasi ADT Queue pada file “queue.cpp” dengan menerapkan mekanisme queue Alternatif 1 (head diam, tail bergerak).
 ```C++
 source code unguided 1
-//stack.h
-#ifndef STACK_H_INCLUDED
-#define STACK_H_INCLUDED
+//queue.h
+#ifndef QUEUE_H
+#define QUEUE_H
 
 #include <iostream>
 
 using namespace std;
 
 typedef int infotype;
-struct Stack {
-    infotype info[20];
-    int top;
+
+struct Queue {
+    infotype info[5];
+    int head;
+    int tail;
 };
 
-void createStack(Stack &S);
-bool isEmpty(Stack S);
-bool isFull(Stack S);
-void push(Stack &S, infotype x);
-infotype pop(Stack &S);
-void printInfo(Stack S);
-void balikStack(Stack &S);
+void createQueue(Queue &Q);
+bool isEmptyQueue(Queue Q);
+bool isFullQueue(Queue Q);
+void enqueue(Queue &Q, infotype x);
+infotype dequeue(Queue &Q);
+void printInfo(Queue Q);
 
-#endif 
+#endif
 
-//stack.cpp
+//queue.cpp
 
 
-#include "stack.h"
+#include "queue.h"
 
-void createStack(Stack &S) {
-    S.top = -1;
+void createQueue(Queue &Q) {
+    Q.head = -1;
+    Q.tail = -1;
 }
 
-bool isEmpty(Stack S) {
-    return S.top == -1;
+bool isEmptyQueue(Queue Q) {
+    return (Q.head == -1 && Q.tail == -1);
 }
 
-bool isFull(Stack S) {
-    return S.top == 19;
+bool isFullQueue(Queue Q) {
+    return (Q.head == 0 && Q.tail == 4);
 }
 
-void push(Stack &S, infotype x) {
-    if (!isFull(S)) {
-        S.top++;
-        S.info[S.top] = x;
+void enqueue(Queue &Q, infotype x) {
+    if (isFullQueue(Q)) {
+        cout << "Queue penuh!" << endl;
+    } else {
+        if (isEmptyQueue(Q)) {
+            Q.head = 0;
+            Q.tail = 0;
+            Q.info[0] = x;
+        } else {
+            Q.tail++;
+            Q.info[Q.tail] = x;
+        }
     }
 }
 
-infotype pop(Stack &S) {
-    infotype x = -1;
-    if (!isEmpty(S)) {
-        x = S.info[S.top];
-        S.top--;
+infotype dequeue(Queue &Q) {
+    if (isEmptyQueue(Q)) {
+        cout << "Queue kosong!" << endl;
+        return -1;
+    } else {
+        infotype x = Q.info[0];
+        for (int i = 0; i < Q.tail; i++) {
+            Q.info[i] = Q.info[i + 1];
+        }
+        Q.tail--;
+        if (Q.tail < 0) {
+            Q.head = -1;
+            Q.tail = -1;
+        }
+        return x;
     }
-    return x;
 }
 
-void printInfo(Stack S) {
-    cout << "[TOP] ";
-    for (int i = S.top; i >= 0; i--) {
-        cout << S.info[i] << " ";
-    }
-    cout << endl;
-}
-
-void balikStack(Stack &S) {
-    if (!isEmpty(S)) {
-        Stack temp1, temp2;
-        createStack(temp1);
-        createStack(temp2);
-        
-        while (!isEmpty(S)) {
-            push(temp1, pop(S));
+void printInfo(Queue Q) {
+    cout << Q.head << " - " << Q.tail << "  | ";
+    if (isEmptyQueue(Q)) {
+        cout << "empty queue" << endl;
+    } else {
+        for (int i = Q.head; i <= Q.tail; i++) {
+            cout << Q.info[i];
+            if (i < Q.tail) {
+                cout << " ";
+            }
         }
-        
-        while (!isEmpty(temp1)) {
-            push(temp2, pop(temp1));
-        }
-        
-        while (!isEmpty(temp2)) {
-            push(S, pop(temp2));
-        }
+        cout << endl;
     }
 }
 
 //main.cpp
-
-
-#include "stack.h"
+#include <iostream>
+#include "queue.h"
+using namespace std;
 
 int main() {
     cout << "Hello world!" << endl;
-    Stack S;
-    createStack(S);
-    push(S, 3);
-    push(S, 4);
-    push(S, 8);
-    pop(S);
-    push(S, 2);
-    push(S, 3);
-    pop(S);
-    push(S, 9);
-    printInfo(S);
-    cout << "balik stack" << endl;
-    balikStack(S);
-    printInfo(S);
+    Queue Q;
+    createQueue(Q);
+
+    cout << "-------------------------" << endl;
+    cout << " H - T  | Queue info" << endl;
+    cout << "-------------------------" << endl;
+    printInfo(Q);
+    enqueue(Q, 5); printInfo(Q);
+    enqueue(Q, 2); printInfo(Q);
+    enqueue(Q, 7); printInfo(Q);
+    dequeue(Q);    printInfo(Q);
+    enqueue(Q, 4); printInfo(Q);
+    dequeue(Q);    printInfo(Q);
+    dequeue(Q);    printInfo(Q);
+
     return 0;
 }
 
@@ -270,295 +463,273 @@ int main() {
 ### Output Unguided 1 :
 
 ##### Output 1
-https://github.com/arkanelhadi-cyber/Laprak-Struktur-Data/blob/main/WEEK%207/UNGUIDED/UNGUIDED%201/Screenshot%202026-11-18%20230652.png
+https://github.com/arkanelhadi-cyber/Laprak-Struktur-Data/blob/main/WEEK%208/UNGUIDED/UNGUIDED%201/Screenshot%202026-12-02%20194712.png
 
 ### penjelasan unguided 1 
-Stack untuk menyimpan data mahasiswa berisi NIM dan nama. Array info[10] menyimpan data, sedangkan Top menunjukkan posisi elemen paling atas sehingga operasi push dan pop bisa dilakukan sesuai prinsip LIFO.
+Menggunakan array berkapasitas lima dengan head tetap di awal dan tail bergerak. Saat dequeue, elemen tersisa digeser ke depan agar ruang kosong dapat digunakan kembali. Program memasukkan 5, 2, dan 7, lalu menghapus 5; setelah 4 ditambahkan, dua dequeue berikutnya menyisakan 4.
 
-### 2. Tambahkan prosedur pushAscending( in/out S : Stack, in x : integer)
+### 2. Buatlah implementasi ADT Queue pada file “queue.cpp” dengan menerapkan mekanisme queue Alternatif 2 (head bergerak, tail bergerak).
 ```C++
 source code unguided 2
-//stack.h
+//queue.h
 
-#ifndef STACK_H_INCLUDED
-#define STACK_H_INCLUDED
+#ifndef QUEUE_H
+#define QUEUE_H
 
 #include <iostream>
-
 using namespace std;
 
 typedef int infotype;
-struct Stack {
-    infotype info[20];
-    int top;
+
+struct Queue {
+    infotype info[5];
+    int head;
+    int tail;
 };
 
-void createStack(Stack &S);
-bool isEmpty(Stack S);
-bool isFull(Stack S);
-void push(Stack &S, infotype x);
-infotype pop(Stack &S);
-void printInfo(Stack S);
-void balikStack(Stack &S);
-void pushAscending(Stack &S, infotype x);
+void createQueue(Queue &Q);
+bool isEmptyQueue(Queue Q);
+bool isFullQueue(Queue Q);
+void enqueue(Queue &Q, infotype x);
+infotype dequeue(Queue &Q);
+void printInfo(Queue Q);
 
-#endif 
+#endif
 
-//stack.cpp
-#include "stack.h"
+//queue.cpp
+#include "queue.h"
 
-void createStack(Stack &S) {
-    S.top = -1;
+void createQueue(Queue &Q) {
+    Q.head = -1;
+    Q.tail = -1;
 }
 
-bool isEmpty(Stack S) {
-    return S.top == -1;
+bool isEmptyQueue(Queue Q) {
+    return (Q.head == -1 && Q.tail == -1);
 }
 
-bool isFull(Stack S) {
-    return S.top == 19;
+bool isFullQueue(Queue Q) {
+    return (Q.head == 0 && Q.tail == 4);
 }
 
-void push(Stack &S, infotype x) {
-    if (!isFull(S)) {
-        S.top++;
-        S.info[S.top] = x;
-    }
-}
-
-infotype pop(Stack &S) {
-    infotype x = -1;
-    if (!isEmpty(S)) {
-        x = S.info[S.top];
-        S.top--;
-    }
-    return x;
-}
-
-void printInfo(Stack S) {
-    cout << "[TOP] ";
-    for (int i = S.top; i >= 0; i--) {
-        cout << S.info[i] << " ";
-    }
-    cout << endl;
-}
-
-void balikStack(Stack &S) {
-    if (!isEmpty(S)) {
-        Stack temp1, temp2;
-        createStack(temp1);
-        createStack(temp2);
-        
-        while (!isEmpty(S)) {
-            push(temp1, pop(S));
+void enqueue(Queue &Q, infotype x) {
+    if (isFullQueue(Q)) {
+        cout << "Queue penuh!" << endl;
+    } else if (isEmptyQueue(Q)) {
+        Q.head = 0;
+        Q.tail = 0;
+        Q.info[Q.tail] = x;
+    } else {
+        if (Q.tail == 4 && Q.head > 0) {
+            int j = 0;
+            for (int i = Q.head; i <= Q.tail; i++) {
+                Q.info[j] = Q.info[i];
+                j++;
+            }
+            Q.tail = Q.tail - Q.head;
+            Q.head = 0;
         }
-        while (!isEmpty(temp1)) {
-            push(temp2, pop(temp1));
-        }
-        while (!isEmpty(temp2)) {
-            push(S, pop(temp2));
-        }
+        Q.tail++;
+        Q.info[Q.tail] = x;
     }
 }
 
-void pushAscending(Stack &S, infotype x) {
-    if (isFull(S)) {
-        return;
+infotype dequeue(Queue &Q) {
+    if (isEmptyQueue(Q)) {
+        cout << "Queue kosong!" << endl;
+        return -1;
+    } else {
+        infotype x = Q.info[Q.head];
+        if (Q.head == Q.tail) {
+            Q.head = -1;
+            Q.tail = -1;
+        } else {
+            Q.head++;
+        }
+        return x;
     }
-    
-    Stack temp;
-    createStack(temp);
-    
-    while (!isEmpty(S) && S.info[S.top] < x) {
-        push(temp, pop(S));
-    }
-    
-    push(S, x);
-    
-    while (!isEmpty(temp)) {
-        push(S, pop(temp));
+}
+
+void printInfo(Queue Q) {
+    cout << Q.head << " - " << Q.tail << "  | ";
+    if (isEmptyQueue(Q)) {
+        cout << "empty queue" << endl;
+    } else {
+        for (int i = Q.head; i <= Q.tail; i++) {
+            cout << Q.info[i];
+            if (i < Q.tail) {
+                cout << " ";
+            }
+        }
+        cout << endl;
     }
 }
 
 //main.cpp
 
-#ifndef STACK_H_INCLUDED
-#define STACK_H_INCLUDED
+#ifndef QUEUE_H
+#define QUEUE_H
 
 #include <iostream>
-
 using namespace std;
 
 typedef int infotype;
-struct Stack {
-    infotype info[20];
-    int top;
+
+struct Queue {
+    infotype info[5];
+    int head;
+    int tail;
 };
 
-void createStack(Stack &S);
-bool isEmpty(Stack S);
-bool isFull(Stack S);
-void push(Stack &S, infotype x);
-infotype pop(Stack &S);
-void printInfo(Stack S);
-void balikStack(Stack &S);
-void pushAscending(Stack &S, infotype x);
+void createQueue(Queue &Q);
+bool isEmptyQueue(Queue Q);
+bool isFullQueue(Queue Q);
+void enqueue(Queue &Q, infotype x);
+infotype dequeue(Queue &Q);
+void printInfo(Queue Q);
 
-#endif 
+#endif
 ```
 ### Output Unguided 2 :
 
 ##### Output 1
-https://github.com/arkanelhadi-cyber/Laprak-Struktur-Data/blob/main/WEEK%207/UNGUIDED/UNGUIDED%202/Screenshot%202026-11-18%20230907.png
+https://github.com/arkanelhadi-cyber/Laprak-Struktur-Data/blob/main/WEEK%208/UNGUIDED/UNGUIDED%202/Screenshot%202026-12-02%20194818.png
 
 ### penjelasan unguided 2
-Stack digunakan untuk memasukkan data dengan prosedur pushAscending agar urutan data tetap naik. Setelah semua data masuk, fungsi balikStack dipanggil untuk membalik isi stack sehingga program dapat menampilkan urutan yang berbeda dari susunan awal.
+Menggunakan array dengan head dan tail yang bergerak. Dequeue hanya menggeser head; jika tail mencapai batas array dan masih ada ruang di depan, elemen dipindahkan ke awal sebelum enqueue. Pada program, setelah nilai 5, 2, dan 7 dimasukkan, nilai 5, 2, dan 7 dikeluarkan secara berurutan sehingga nilai 4 tersisa.
 
-### 3. Tambahkan prosedur getInputStream( in/out S : Stack ). Prosedur akan terus membaca dan menerima input user dan memasukkan setiap input ke dalam stack hingga user menekan tombol enter. Contoh: gunakan cin.get() untuk mendapatkan inputan user.
+### 3. Buatlah implementasi ADT Queue pada file “queue.cpp” dengan menerapkan mekanisme queue Alternatif 3 (head dan tail berputar).
 ```C++
-source code unguided 2
-//stack.h
-#ifndef STACK_H_INCLUDED
-#define STACK_H_INCLUDED
+source code unguided 3
+//queue.h
+#ifndef QUEUE_H
+#define QUEUE_H
 
 #include <iostream>
-
 using namespace std;
 
 typedef int infotype;
-struct Stack {
-    infotype info[20];
-    int top;
+
+struct Queue {
+    infotype info[5];
+    int head;
+    int tail;
 };
 
-void createStack(Stack &S);
-bool isEmpty(Stack S);
-bool isFull(Stack S);
-void push(Stack &S, infotype x);
-infotype pop(Stack &S);
-void printInfo(Stack S);
-void balikStack(Stack &S);
-void pushAscending(Stack &S, infotype x);
-void getInputStream(Stack &S);
+void createQueue(Queue &Q);
+bool isEmptyQueue(Queue Q);
+bool isFullQueue(Queue Q);
+void enqueue(Queue &Q, infotype x);
+infotype dequeue(Queue &Q);
+void printInfo(Queue Q);
 
-#endif 
+#endif
 
-//stack.cpp
+//queue.cpp
 
-#include "stack.h"
+#include "queue.h"
 
-void createStack(Stack &S) {
-    S.top = -1;
+void createQueue(Queue &Q) {
+    Q.head = -1;
+    Q.tail = -1;
 }
 
-bool isEmpty(Stack S) {
-    return S.top == -1;
+bool isEmptyQueue(Queue Q) {
+    return (Q.head == -1 && Q.tail == -1);
 }
 
-bool isFull(Stack S) {
-    return S.top == 19;
+bool isFullQueue(Queue Q) {
+    return ((Q.tail + 1) % 5 == Q.head);
 }
 
-void push(Stack &S, infotype x) {
-    if (!isFull(S)) {
-        S.top++;
-        S.info[S.top] = x;
-    }
-}
-
-infotype pop(Stack &S) {
-    infotype x = -1;
-    if (!isEmpty(S)) {
-        x = S.info[S.top];
-        S.top--;
-    }
-    return x;
-}
-
-void printInfo(Stack S) {
-    cout << "[TOP] ";
-    for (int i = S.top; i >= 0; i--) {
-        cout << S.info[i] << " ";
-    }
-    cout << endl;
-}
-
-void balikStack(Stack &S) {
-    if (!isEmpty(S)) {
-        Stack temp1, temp2;
-        createStack(temp1);
-        createStack(temp2);
-        
-        while (!isEmpty(S)) {
-            push(temp1, pop(S));
+void enqueue(Queue &Q, infotype x) {
+    if (isFullQueue(Q)) {
+        cout << "Queue penuh!" << endl;
+    } else {
+        if (isEmptyQueue(Q)) {
+            Q.head = 0;
+            Q.tail = 0;
+        } else {
+            Q.tail = (Q.tail + 1) % 5;
         }
-        while (!isEmpty(temp1)) {
-            push(temp2, pop(temp1));
-        }
-        while (!isEmpty(temp2)) {
-            push(S, pop(temp2));
-        }
+        Q.info[Q.tail] = x;
     }
 }
 
-void pushAscending(Stack &S, infotype x) {
-    if (isFull(S)) {
-        return;
-    }
-    Stack temp;
-    createStack(temp);
-    while (!isEmpty(S) && S.info[S.top] < x) {
-        push(temp, pop(S));
-    }
-    push(S, x);
-    while (!isEmpty(temp)) {
-        push(S, pop(temp));
+infotype dequeue(Queue &Q) {
+    if (isEmptyQueue(Q)) {
+        cout << "Queue kosong!" << endl;
+        return -1;
+    } else {
+        infotype x = Q.info[Q.head];
+        if (Q.head == Q.tail) {
+            Q.head = -1;
+            Q.tail = -1;
+        } else {
+            Q.head = (Q.head + 1) % 5;
+        }
+        return x;
     }
 }
 
-void getInputStream(Stack &S) {
-    char c;
-    while (cin.get(c) && c != '\n') {
-        if (c >= '0' && c <= '9') {
-            infotype x = c - '0'; 
-            push(S, x);
+void printInfo(Queue Q) {
+    cout << Q.head << " - " << Q.tail << "  | ";
+    if (isEmptyQueue(Q)) {
+        cout << "empty queue" << endl;
+    } else {
+        int i = Q.head;
+        while (true) {
+            cout << Q.info[i];
+            if (i == Q.tail) {
+                break;
+            }
+            cout << " ";
+            i = (i + 1) % 5;
         }
+        cout << endl;
     }
 }
 
 //main.cpp
 
-#include "stack.h"
+#include <iostream>
+#include "queue.h"
+using namespace std;
 
 int main() {
     cout << "Hello world!" << endl;
-    
-    cin.ignore(); 
-    
-    Stack S;
-    createStack(S);
-    getInputStream(S);
-    printInfo(S);
-    cout << "balik stack" << endl;
-    balikStack(S);
-    printInfo(S);
+    Queue Q;
+    createQueue(Q);
+
+    cout << "-------------------------" << endl;
+    cout << " H - T  | Queue info" << endl;
+    cout << "-------------------------" << endl;
+    printInfo(Q);
+    enqueue(Q, 5); printInfo(Q);
+    enqueue(Q, 2); printInfo(Q);
+    enqueue(Q, 7); printInfo(Q);
+    dequeue(Q);    printInfo(Q);
+    enqueue(Q, 4); printInfo(Q);
+    dequeue(Q);    printInfo(Q);
+    dequeue(Q);    printInfo(Q);
+
     return 0;
 }
 
 ### Output Unguided 3 :
 
 ##### Output 1:
-https://github.com/arkanelhadi-cyber/Laprak-Struktur-Data/blob/main/WEEK%207/UNGUIDED/UNGUIDED%203/Screenshot%202026-11-18%20233238.png
+https://github.com/arkanelhadi-cyber/Laprak-Struktur-Data/blob/main/WEEK%208/UNGUIDED/UNGUIDED%203/Screenshot%202026-12-02%20195047.png
 
 ### penjelasan unguided 3
-Program membaca input angka dari user dan menyimpannya ke stack sampai tombol enter ditekan. Data tersebut kemudian ditampilkan dan dibalik dengan fungsi balikStack, sehingga terlihat bahwa stack mengikuti prinsip LIFO dalam proses penyimpanan dan pengolahan data.
+Menggunakan array melingkar berkapasitas lima. Head dan tail bergerak melingkar dengan operasi modulo, sementara queue penuh saat posisi berikutnya dari tail bertemu head. Program memasukkan 5, 2, dan 7, menghapus 5, lalu menambahkan 4; dua penghapusan berikutnya menyisakan 4.
 
 
 
 ## Kesimpulan
 Kesimpulan:
 
-Stack adalah struktur data yang bekerja berdasarkan prinsip LIFO, yaitu data yang terakhir masuk akan keluar terlebih dahulu. Praktikum ini membuktikan bahwa operasi push, pop, dan view pada stack dapat diimplementasikan secara sederhana menggunakan array, serta dapat dimodifikasi untuk kebutuhan tertentu seperti membalik urutan data atau menyusun data secara terurut.
+Queue menerapkan prinsip FIFO, yaitu elemen yang pertama masuk akan keluar lebih dahulu. Queue dapat diimplementasikan menggunakan linked list maupun array dengan mekanisme pergeseran atau melingkar.
 
 ## Referensi
 [1] Triase. (2020). Diktat Edisi Revisi : STRUKTUR DATA. Medan: UNIVERSTAS ISLAM NEGERI SUMATERA UTARA MEDAN. 
